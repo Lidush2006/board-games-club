@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Вход')}"></head>
+<body>
+<!-- Навигация (без активного пункта) -->
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Вход в систему</h1>
+
+        <!-- Флеш-сообщения: успех регистрации или ошибка входа -->
+        <div th:if="${param.registered}" class="alert alert-success">
+            Регистрация прошла успешно. Теперь вы можете войти.
+        </div>
+        <div th:if="${param.error}" class="alert alert-error">
+            Неверный логин или пароль. Попробуйте ещё раз.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Вы успешно вышли из системы.
+        </div>
+
+        <!--
+          Форма логина: POST /login обрабатывается Spring Security.
+          Поля username/password — стандартные имена, ожидаемые фильтром
+          UsernamePasswordAuthenticationFilter.
+        -->
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text" id="username" name="username"
+                       class="form-control" required autofocus
+                       placeholder="Введите ваш логин">
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password"
+                       class="form-control" required
+                       placeholder="Введите пароль">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        </form>
+
+        <p class="auth-hint">
+            Нет аккаунта?
+            <a th:href="@{/register}">Зарегистрироваться</a>
+        </p>
+
+        <!-- Подсказка с тестовыми учётными данными для проверки -->
+        <div class="demo-credentials">
+            <p><strong>Тестовые учётные данные:</strong></p>
+            <p>Администратор: <code>admin</code> / <code>admin123</code></p>
+            <p>Игрок: <code>player1</code> / <code>player123</code></p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

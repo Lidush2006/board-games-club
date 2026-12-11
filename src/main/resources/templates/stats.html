@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Статистика')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <h1 class="page-title">Статистика клуба</h1>
+
+    <!-- ===================== Сводные показатели ===================== -->
+    <section class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-icon">🎲</div>
+            <div class="stat-value" th:text="${totalGames}">0</div>
+            <div class="stat-label">Настольных игр в каталоге</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" th:text="${totalUsers}">0</div>
+            <div class="stat-label">Зарегистрированных пользователей</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" th:text="${totalSessions}">0</div>
+            <div class="stat-label">Игровых сессий всего</div>
+        </div>
+    </section>
+
+    <!-- ===================== Гистограмма топ-5 популярных игр ===================== -->
+    <section class="card">
+        <h2 class="card-title">Топ-5 популярных игр</h2>
+        <p class="card-subtitle">По числу игровых сессий</p>
+
+        <!-- Если данных нет — заглушка -->
+        <div th:if="${#lists.isEmpty(topGames)}" class="empty-row">
+            Пока нет данных о сессиях для построения статистики.
+        </div>
+
+        <!--
+          CSS-гистограмма без JavaScript.
+          Высота каждого столбца вычисляется в Thymeleaf как
+          (sessionCount / maxCount) * 100 процентов.
+          maxCount передан из контроллера — это максимум среди топ-5.
+        -->
+        <div th:unless="${#lists.isEmpty(topGames)}" class="chart">
+            <!-- Ось Y с делениями -->
+            <div class="chart-y-axis">
+                <span th:text="${maxCount}">5</span>
+                <span th:text="${maxCount * 3 / 4}">3</span>
+                <span th:text="${maxCount / 2}">2</span>
+                <span th:text="${maxCount / 4}">1</span>
+                <span>0</span>
+            </div>
+
+            <!-- Столбцы -->
+            <div class="chart-bars">
+                <div class="chart-bar-item" th:each="g : ${topGames}">
+                    <!--
+                      Высота столбца = (sessionCount / maxCount) * 100%.
+                      Используем оператор целочисленного деления с вычислением процента.
+                    -->
+                    <div class="chart-bar"
+                         th:style="'height: ' + ${maxCount > 0 ? (g.sessionCount * 100 / maxCount) : 0} + '%;'">
+                        <span class="chart-bar-value" th:text="${g.sessionCount}">0</span>
+                    </div>
+                    <span class="chart-bar-label" th:text="${g.gameTitle}">Игра</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

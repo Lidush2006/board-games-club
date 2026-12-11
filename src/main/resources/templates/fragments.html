@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Заголовок страницы подставляется из параметра фрагмента -->
+    <title th:text="${title} + ' — Клуб настольных игр'">Клуб настольных игр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ===================== Навигационная панель ===================== -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="navbar-brand">
+        <a th:href="@{/games}">🎲 Клуб настольных игр</a>
+    </div>
+    <ul class="navbar-menu">
+        <li><a th:href="@{/games}">Каталог игр</a></li>
+
+        <!-- Ссылка на сессии и статистику видна только аутентифицированным -->
+        <li sec:authorize="isAuthenticated()">
+            <a th:href="@{/sessions}">Мои сессии</a>
+        </li>
+        <li sec:authorize="isAuthenticated()">
+            <a th:href="@{/stats}">Статистика</a>
+        </li>
+
+        <!-- Ссылка "Добавить игру" видна только администратору -->
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/games/new}">Добавить игру</a>
+        </li>
+
+        <li><a th:href="@{/about}">Об авторе</a></li>
+    </ul>
+
+    <!-- Блок пользователя: имя + кнопки входа/выхода -->
+    <div class="navbar-user">
+        <!-- Если пользователь залогинен — показываем ФИО и выход -->
+        <span sec:authorize="isAuthenticated()" class="user-info">
+            <span class="user-name" sec:authentication="principal.fullName">Пользователь</span>
+            <!-- Роль отображается значком: A — администратор, И — игрок -->
+            <span class="role-badge" sec:authorize="hasRole('ADMIN')">Админ</span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="btn btn-logout">Выйти</button>
+            </form>
+        </span>
+        <!-- Если не залогинен — кнопки входа и регистрации -->
+        <span sec:authorize="!isAuthenticated()" class="auth-links">
+            <a th:href="@{/login}" class="btn btn-secondary">Войти</a>
+            <a th:href="@{/register}" class="btn btn-primary">Регистрация</a>
+        </span>
+    </div>
+</nav>
+
+<!-- ===================== Подвал ===================== -->
+<footer th:fragment="footer" class="footer">
+    <p>Информационно-справочная система клуба настольных игр ·
+       Курсовой проект по дисциплине «Современные технологии программирования» ·
+       Финансовый университет</p>
+</footer>
+
+</body>
+</html>

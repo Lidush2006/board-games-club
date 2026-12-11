@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Каталог игр')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <h1 class="page-title">Каталог настольных игр</h1>
+
+    <!-- Флеш-сообщения об успехе операций -->
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <!--
+      Форма поиска: GET-запрос на /games с параметром query.
+      th:value сохраняет введённый запрос в поле после отправки.
+      Поиск выполняется по названию ИЛИ издателю (без учёта регистра).
+    -->
+    <form th:action="@{/games}" method="get" class="search-form">
+        <input type="text" name="query" th:value="${query}"
+               class="form-control"
+               placeholder="Поиск по названию или издателю…">
+        <!-- Сохраняем текущую сортировку в скрытых полях, чтобы поиск её не сбрасывал -->
+        <input type="hidden" name="sort" th:value="${sortField}">
+        <input type="hidden" name="dir"  th:value="${sortDir}">
+        <button type="submit" class="btn btn-primary">Поиск</button>
+        <!-- Кнопка сброса — возвращает полный список -->
+        <a th:href="@{/games}" class="btn btn-secondary">Сбросить</a>
+    </form>
+
+    <!-- Кнопка добавления игры (только для администратора) -->
+    <div sec:authorize="hasRole('ADMIN')" class="action-bar">
+        <a th:href="@{/games/new}" class="btn btn-primary">+ Добавить игру</a>
+    </div>
+
+    <!-- Таблица игр -->
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <!--
+                      Сортируемые заголовки: ссылка на /games с параметрами sort и dir.
+                      dir переключается на противоположное (reverseDir).
+                      Текущий активный столбец подсвечивается классом .sorted.
+                      Текущий запрос (query) сохраняется в ссылке через параметр.
+                    -->
+                    <th>
+                        <a th:href="@{/games(query=${query}, sort='title', dir=${sortField == 'title' ? reverseDir : 'asc'})}"
+                           th:classappend="${sortField == 'title'} ? ' sorted' : ''">
+                            Название
+                            <span th:if="${sortField == 'title'}"
+                                  th:text="${sortDir == 'asc'} ? ' ▲' : ' ▼'"></span>
+                        </a>
+                    </th>
+                    <th>
+                        <a th:href="@{/games(query=${query}, sort='publisher', dir=${sortField == 'publisher' ? reverseDir : 'asc'})}"
+                           th:classappend="${sortField == 'publisher'} ? ' sorted' : ''">
+                            Издатель
+                            <span th:if="${sortField == 'publisher'}"
+                                  th:text="${sortDir == 'asc'} ? ' ▲' : ' ▼'"></span>
+                        </a>
+                    </th>
+                    <th class="col-number">
+                        <a th:href="@{/games(query=${query}, sort='minPlayers', dir=${sortField == 'minPlayers' ? reverseDir : 'asc'})}"
+                           th:classappend="${sortField == 'minPlayers'} ? ' sorted' : ''">
+                            Игроки
+                            <span th:if="${sortField == 'minPlayers'}"
+                                  th:text="${sortDir == 'asc'} ? ' ▲' : ' ▼'"></span>
+                        </a>
+                    </th>
+                    <th class="col-number">
+                        <a th:href="@{/games(query=${query}, sort='playTime', dir=${sortField == 'playTime' ? reverseDir : 'asc'})}"
+                           th:classappend="${sortField == 'playTime'} ? ' sorted' : ''">
+                            Время партии
+                            <span th:if="${sortField == 'playTime'}"
+                                  th:text="${sortDir == 'asc'} ? ' ▲' : ' ▼'"></span>
+                        </a>
+                    </th>
+                    <th>Статус</th>
+                    <!-- Колонка действий только для администратора -->
+                    <th sec:authorize="hasRole('ADMIN')">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Если список пуст — показываем строку-заглушку -->
+                <tr th:if="${#lists.isEmpty(games)}">
+                    <td th:colspan="${isAdmin ? 6 : 5}" class="empty-row">
+                        Игры не найдены. Попробуйте изменить запрос
+                        <span th:if="${query}">или <a th:href="@{/games}">сбросить его</a>.</span>
+                    </td>
+                </tr>
+
+                <!-- Основной цикл по играм -->
+                <tr th:each="game : ${games}">
+                    <!--
+                      th:text экранирует HTML — это защита от XSS.
+                      Если бы в названии игры был тег <script>, Thymeleaf вывел бы его
+                      как текст, а не выполнил. th:utext (unescaped) использовать НЕЛЬЗЯ
+                      для пользовательских данных.
+                    -->
+                    <td th:text="${game.title}">Название игры</td>
+                    <td th:text="${game.publisher}">Издатель</td>
+                    <td class="col-number" th:text="${game.playerRange}">2–5</td>
+                    <td class="col-number">
+                        <span th:text="${game.playTime}">45</span> мин
+                    </td>
+                    <td>
+                        <span class="status-badge"
+                              th:text="${game.status}"
+                              th:classappend="' status-' + ${game.status?.name()?.toLowerCase()}">
+                            AVAILABLE
+                        </span>
+                    </td>
+                    <!-- Действия администратора: редактировать и удалить -->
+                    <td sec:authorize="hasRole('ADMIN')" class="actions-cell">
+                        <a th:href="@{/games/{id}/edit(id=${game.id})}"
+                           class="btn btn-sm btn-secondary">Изменить</a>
+                        <!--
+                          Удаление — форма с POST (не GET-ссылка):
+                          удаление изменяет состояние, а GET должен быть идемпотентным.
+                          Подтверждение через JavaScript onclick.
+                        -->
+                        <form th:action="@{/games/{id}/delete(id=${game.id})}"
+                              method="post" class="inline-form"
+                              onsubmit="return confirm('Удалить эту игру?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Количество найденных игр -->
+    <p class="result-count">
+        Найдено игр: <strong th:text="${#lists.size(games)}">0</strong>
+    </p>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

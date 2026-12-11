@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Регистрация')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Регистрация</h1>
+
+        <!-- Сообщение об ошибке (занятый логин и т.п.) -->
+        <div th:if="${param.error}" class="alert alert-error">
+            <span th:text="${errorMessage} ?: 'При регистрации возникла ошибка. Проверьте данные.'"></span>
+        </div>
+
+        <!--
+          Форма регистрации: POST /register обрабатывается AuthController.
+          th:object привязывает форму к UserDto, *{...} — обращения к полям DTO.
+          th:if="${#fields.hasErrors(...)}" подсвечивает ошибки валидации.
+        -->
+        <form th:action="@{/register}" th:object="${userDto}" method="post" class="auth-form">
+            <div class="form-group">
+                <label for="username">Логин <span class="required">*</span></label>
+                <input type="text" id="username" th:field="*{username}"
+                       class="form-control" required
+                       th:classappend="${#fields.hasErrors('username')} ? ' is-invalid' : ''">
+                <span th:if="${#fields.hasErrors('username')}"
+                      th:errors="*{username}" class="error-text"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="fullName">ФИО <span class="required">*</span></label>
+                <input type="text" id="fullName" th:field="*{fullName}"
+                       class="form-control" required
+                       placeholder="Иванов Иван Иванович"
+                       th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid' : ''">
+                <span th:if="${#fields.hasErrors('fullName')}"
+                      th:errors="*{fullName}" class="error-text"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль <span class="required">*</span></label>
+                <input type="password" id="password" th:field="*{password}"
+                       class="form-control" required
+                       th:classappend="${#fields.hasErrors('password')} ? ' is-invalid' : ''">
+                <span th:if="${#fields.hasErrors('password')}"
+                      th:errors="*{password}" class="error-text"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Повторите пароль <span class="required">*</span></label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                       class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-hint">
+            Уже есть аккаунт?
+            <a th:href="@{/login}">Войти</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

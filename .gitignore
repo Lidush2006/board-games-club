@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+*.log
+*.db
+*.mv.db
+*.trace.db
+.DS_Store
+Thumbs.db

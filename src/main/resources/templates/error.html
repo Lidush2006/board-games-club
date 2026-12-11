@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Ошибка')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container error-container">
+    <div class="error-card">
+        <!-- Крупный код ошибки -->
+        <div class="error-code" th:text="${statusCode} ?: 500">500</div>
+        <h1 class="error-title" th:text="${errorTitle} ?: 'Произошла ошибка'">Произошла ошибка</h1>
+
+        <!-- Детальное сообщение об ошибке (не содержит трассировки — безопасно для пользователя) -->
+        <p class="error-detail" th:text="${errorDetail} ?: 'Попробуйте вернуться на главную страницу.'">
+            Описание ошибки
+        </p>
+
+        <!-- Контекст: путь и время (для отчёта об ошибке) -->
+        <div class="error-context" th:if="${requestPath}">
+            <p><strong>Путь запроса:</strong> <code th:text="${requestPath}">/path</code></p>
+            <p><strong>Время:</strong> <span th:text="${#temporals.format(timestamp, 'dd.MM.yyyy HH:mm:ss')}">—</span></p>
+        </div>
+
+        <!-- Кнопки навигации -->
+        <div class="error-actions">
+            <a th:href="@{/games}" class="btn btn-primary">На главную</a>
+            <a href="javascript:history.back()" class="btn btn-secondary">Назад</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

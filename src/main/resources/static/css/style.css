@@ -1,0 +1,568 @@
+/* ====================================================================
+   Стили приложения "Клуб настольных игр"
+   Адаптивная вёрстка: мобильный / планшет / десктоп.
+   Без внешних CSS-фреймворков — чистый CSS.
+   ==================================================================== */
+
+:root {
+    --color-primary:   #2c5282;   /* тёмно-синий — основные акценты */
+    --color-primary-dark: #1a365d;
+    --color-secondary: #718096;  /* серо-синий — вторичные элементы */
+    --color-success:   #2f855a;  /* зелёный — успех */
+    --color-error:     #c53030;  /* красный — ошибки */
+    --color-warning:   #d69e2e;  /* жёлто-оранжевый — предупреждение */
+    --color-danger:    #e53e3e;
+    --color-bg:        #f7fafc;  /* фон страницы */
+    --color-surface:   #ffffff;  /* карточки */
+    --color-border:    #e2e8f0;
+    --color-text:      #1a202c;
+    --color-text-muted:#718096;
+    --radius:          8px;
+    --shadow:          0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-lg:       0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Сброс отступов и box-sizing */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* ===================== Навигационная панель ===================== */
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--color-primary-dark);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+}
+
+.navbar-brand a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.navbar-menu {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.navbar-menu a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    transition: background 0.15s;
+}
+
+.navbar-menu a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+.navbar-user { display: flex; align-items: center; gap: 0.5rem; }
+
+.user-info { display: flex; align-items: center; gap: 0.5rem; }
+.user-name { font-weight: 600; }
+.role-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+.logout-form { display: inline; }
+
+/* ===================== Контейнер ===================== */
+.container {
+    /*
+      width:100% обязателен: <main class="container"> — это flex-элемент
+      (body { display:flex }), а margin:0 auto на flex-элементе отключает
+      растягивание по умолчанию и размер берётся по содержимому. Без width:100%
+      широкий контент (таблица) расширял бы контейнер за пределы экрана.
+      width:100% + max-width фиксирует ширину, margin:0 auto центрует на десктопе.
+    */
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    color: var(--color-primary-dark);
+    margin-bottom: 1rem;
+}
+
+/* ===================== Кнопки ===================== */
+.btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    text-align: center;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary   { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+
+.btn-secondary { background: var(--color-secondary); color: #fff; }
+.btn-secondary:hover { background: #5a6776; }
+
+.btn-success   { background: var(--color-success); color: #fff; }
+.btn-warning   { background: var(--color-warning); color: #fff; }
+.btn-danger    { background: var(--color-danger); color: #fff; }
+.btn-danger:hover { background: #c53030; }
+
+.btn-sm        { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+.btn-block     { display: block; width: 100%; }
+
+/* ===================== Формы ===================== */
+.form-group { margin-bottom: 1rem; }
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.required { color: var(--color-error); }
+
+.form-control {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.15);
+}
+
+.form-control.is-invalid {
+    border-color: var(--color-error);
+    background: #fff5f5;
+}
+
+.error-text {
+    display: block;
+    color: var(--color-error);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+/* Поисковая форма */
+.search-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+.search-form .form-control { flex: 1; min-width: 200px; }
+
+/* ===================== Карточки ===================== */
+.card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    color: var(--color-primary-dark);
+    margin-bottom: 0.25rem;
+}
+.card-subtitle {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.form-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    max-width: 600px;
+}
+
+.action-bar { margin-bottom: 1rem; }
+
+/* ===================== Таблицы ===================== */
+.table-wrapper { overflow-x: auto; }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.data-table thead {
+    background: var(--color-primary-dark);
+    color: #fff;
+}
+
+.data-table th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table th a {
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+}
+.data-table th a:hover { text-decoration: underline; }
+.data-table th a.sorted { color: #bee3f8; }
+
+.data-table td {
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.data-table tbody tr:nth-child(even) { background: #f7fafc; }
+.data-table tbody tr:hover { background: #edf2f7; }
+
+.col-number { text-align: center; white-space: nowrap; }
+.empty-row { text-align: center; color: var(--color-text-muted); padding: 2rem; }
+
+.actions-cell { white-space: nowrap; }
+.inline-form { display: inline; }
+
+.result-count {
+    margin-top: 1rem;
+    color: var(--color-text-muted);
+}
+
+/* Бейджи статусов */
+.status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #edf2f7;
+    color: var(--color-text);
+}
+.status-available    { background: #c6f6d5; color: #22543d; }
+.status-reserved     { background: #feebc8; color: #7b341e; }
+.status-maintenance  { background: #fed7d7; color: #742a2a; }
+.session-scheduled   { background: #bee3f8; color: #2a4365; }
+.session-completed   { background: #c6f6d5; color: #22543d; }
+.session-cancelled   { background: #fed7d7; color: #742a2a; }
+
+/* ===================== Alerts ===================== */
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+}
+.alert-success { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
+.alert-error   { background: #fed7d7; color: #742a2a; border: 1px solid #feb2b2; }
+
+/* ===================== Auth страницы ===================== */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+}
+
+.auth-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 2rem;
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-title {
+    text-align: center;
+    color: var(--color-primary-dark);
+    margin-bottom: 1.5rem;
+}
+
+.auth-form .form-group { margin-bottom: 1.25rem; }
+
+.auth-hint {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+}
+.auth-hint a { color: var(--color-primary); }
+
+.demo-credentials {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+.demo-credentials code {
+    background: #edf2f7;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-family: "Courier New", monospace;
+}
+
+/* ===================== Страница "Об авторе" ===================== */
+.about-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+}
+
+.about-header {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.about-avatar {
+    font-size: 3.5rem;
+    background: var(--color-primary);
+    color: #fff;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.about-name { color: var(--color-primary-dark); margin-bottom: 0.25rem; }
+.about-group, .about-university, .about-faculty {
+    color: var(--color-text-muted);
+    margin: 0.15rem 0;
+}
+
+.about-body h3 {
+    color: var(--color-primary-dark);
+    margin: 1.5rem 0 0.5rem;
+}
+.about-body p { margin-bottom: 0.75rem; line-height: 1.6; }
+
+/* ===================== Страница ошибки ===================== */
+.error-container {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.error-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 2.5rem;
+}
+
+.error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--color-error);
+    line-height: 1;
+}
+.error-title { color: var(--color-primary-dark); margin: 0.5rem 0 1rem; }
+.error-detail { color: var(--color-text); margin-bottom: 1.5rem; }
+.error-context {
+    background: #f7fafc;
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    text-align: left;
+}
+.error-context code { background: #edf2f7; padding: 0.1rem 0.4rem; border-radius: 3px; }
+.error-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+
+/* ===================== Статистика ===================== */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.stat-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1.2;
+}
+.stat-label {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+/* ===================== Гистограмма (чистый CSS) ===================== */
+.chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    height: 300px;
+    padding-left: 2.5rem;
+    position: relative;
+}
+
+/* Ось Y */
+.chart-y-axis {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2.5rem;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    padding-right: 0.5rem;
+    text-align: right;
+    border-right: 1px solid var(--color-border);
+}
+
+.chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    flex: 1;
+    height: 100%;
+    padding-bottom: 0;
+}
+
+.chart-bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    min-width: 80px;
+}
+
+.chart-bar {
+    width: 100%;
+    max-width: 80px;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-dark));
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.4rem;
+    min-height: 4px;
+    transition: height 0.3s;
+}
+
+.chart-bar-value {
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.chart-bar-label {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--color-text);
+    text-align: center;
+    word-break: break-word;
+    max-width: 100px;
+    min-height: 2.4em;
+}
+
+/* ===================== Подвал ===================== */
+.footer {
+    background: var(--color-primary-dark);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.85rem;
+    margin-top: 2rem;
+}
+.footer p { max-width: 800px; margin: 0 auto; }
+
+/* ===================== Адаптивность ===================== */
+@media (max-width: 768px) {
+    .navbar { flex-direction: column; align-items: stretch; }
+    .navbar-menu { flex-direction: column; gap: 0; }
+    .navbar-menu a { display: block; padding: 0.5rem; }
+    .navbar-user { justify-content: center; }
+
+    .page-title { font-size: 1.4rem; }
+
+    .form-row { grid-template-columns: 1fr; }
+
+    .data-table th, .data-table td { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+
+    .chart-bar-label { font-size: 0.7rem; }
+    .chart-bar-item { min-width: 60px; }
+
+    .error-code { font-size: 3rem; }
+
+    .about-header { flex-direction: column; text-align: center; }
+}
+
+@media (max-width: 480px) {
+    .auth-card, .form-card, .card, .about-card { padding: 1.25rem; }
+    .stats-cards { grid-template-columns: 1fr; }
+}
