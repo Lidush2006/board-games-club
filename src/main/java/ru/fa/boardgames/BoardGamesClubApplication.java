@@ -2,6 +2,7 @@ package ru.fa.boardgames;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Точка входа в приложение "Информационно-справочная система клуба настольных игр".
@@ -16,6 +17,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Запуск: java -jar board-games-club.jar  либо  mvn spring-boot:run
  */
 @SpringBootApplication
+@EnableScheduling
 public class BoardGamesClubApplication {
 
     /**

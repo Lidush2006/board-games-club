@@ -2,6 +2,7 @@ package ru.fa.boardgames.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.scheduling.annotation.Scheduled;
 import ru.fa.boardgames.dto.GameSessionDto;
 import ru.fa.boardgames.entity.BoardGame;
 import ru.fa.boardgames.entity.GameSession;
@@ -127,5 +128,22 @@ public class GameSessionService {
     @Transactional(readOnly = true)
     public long count() {
         return sessionRepository.count();
+    }
+
+    /**
+     * Плановое задание: раз в минуту переводит прошедшие запланированные сессии
+     * в статус COMPLETED. Фактическая явка посетителей не фиксируется, поэтому
+     * сессия считается состоявшейся, если её время уже прошло.
+     */
+    @Scheduled(fixedRate = 60_000)
+    @Transactional
+    public void completePastSessions() {
+        List<GameSession> past = sessionRepository
+                .findByStatusAndSessionDateBefore(SessionStatus.SCHEDULED, LocalDateTime.now());
+        if (past.isEmpty()) {
+            return;
+        }
+        past.forEach(s -> s.setStatus(SessionStatus.COMPLETED));
+        sessionRepository.saveAll(past);
     }
 }

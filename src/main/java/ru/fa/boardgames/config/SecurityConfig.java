@@ -118,12 +118,10 @@ public class SecurityConfig {
                 .clearAuthentication(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
-            )
-            // Отключаем CSRF для простоты учебного проекта.
-            // В production CSRF следует включать (Spring Security по умолчанию его включает),
-            // но для формы логина/выхода это потребовало бы добавления CSRF-токена в каждый шаблон.
-            .csrf(csrf -> csrf.disable());
-
+            );
+            // CSRF-защита оставлена включённой (поведение Spring Security по умолчанию).
+            // Токен автоматически добавляется в формы с атрибутом th:action,
+            // поэтому шаблоны входа, регистрации, выхода, игр и сессий дорабатывать не нужно.
         return http.build();
     }
 }
