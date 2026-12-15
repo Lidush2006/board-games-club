@@ -1,15 +1,25 @@
 package ru.fa.boardgames.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ru.fa.boardgames.config.SecurityUser;
 import ru.fa.boardgames.dto.BoardGameDto;
 import ru.fa.boardgames.entity.BoardGame;
+import ru.fa.boardgames.entity.GameSession;
 import ru.fa.boardgames.entity.enums.GameStatus;
 import ru.fa.boardgames.service.BoardGameService;
+import ru.fa.boardgames.service.GameSessionService;
+
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Контроллер каталога настольных игр.
@@ -28,9 +38,12 @@ import ru.fa.boardgames.service.BoardGameService;
 public class BoardGameController {
 
     private final BoardGameService boardGameService;
+    private final GameSessionService gameSessionService;
 
-    public BoardGameController(BoardGameService boardGameService) {
+    public BoardGameController(BoardGameService boardGameService,
+                               GameSessionService gameSessionService) {
         this.boardGameService = boardGameService;
+        this.gameSessionService = gameSessionService;
     }
 
     /**
@@ -56,10 +69,11 @@ public class BoardGameController {
             @RequestParam(value = "query", required = false) String query,
             @RequestParam(value = "sort", required = false) String sortField,
             @RequestParam(value = "dir", required = false) String sortDir,
+            @AuthenticationPrincipal SecurityUser currentUser,
             Model model) {
 
         // Получение списка игр с применением поиска и сортировки
-        java.util.List<BoardGame> games = boardGameService.searchAndSort(query, sortField, sortDir);
+        List<BoardGame> games = boardGameService.searchAndSort(query, sortField, sortDir);
 
         model.addAttribute("games", games);
         // Сохраняем параметры в модели для построения ссылок сортировки в шаблоне
@@ -68,6 +82,33 @@ public class BoardGameController {
         model.addAttribute("sortDir", sortDir != null ? sortDir : "asc");
         // Обратное направление для переключателя сортировки в заголовках таблицы
         model.addAttribute("reverseDir", "asc".equalsIgnoreCase(sortDir) ? "desc" : "asc");
+
+        // Ближайшая открытая сессия по каждой игре: на карточке каталога
+        // показываем дату, свободные места и кнопку "Записаться".
+        List<GameSession> openSessions = gameSessionService.findOpen();
+        Map<Long, GameSession> sessionByGame = new LinkedHashMap<>();
+        for (GameSession session : openSessions) {
+            Long gameId = session.getGame().getId();
+            GameSession current = sessionByGame.get(gameId);
+            // Предпочитаем сессию, где ещё есть места; если все полные - оставляем ближайшую
+            if (current == null || (current.isFull() && !session.isFull())) {
+                sessionByGame.put(gameId, session);
+            }
+        }
+        model.addAttribute("openSessions", sessionByGame);
+
+        // Идентификаторы сессий, на которые уже записан текущий пользователь
+        Set<Long> mySessionIds = new HashSet<>();
+        if (currentUser != null) {
+            gameSessionService.findByParticipant(currentUser.getId())
+                    .forEach(s -> mySessionIds.add(s.getId()));
+        }
+        model.addAttribute("mySessionIds", mySessionIds);
+
+        // Признак администратора: от него зависит число столбцов в таблице
+        boolean isAdmin = currentUser != null && currentUser.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        model.addAttribute("isAdmin", isAdmin);
 
         return "games/list";
     }

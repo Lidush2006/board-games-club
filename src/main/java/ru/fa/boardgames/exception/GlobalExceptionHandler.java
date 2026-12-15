@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -36,6 +37,21 @@ public class GlobalExceptionHandler {
     public ModelAndView handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
         log.warn("404: {} (путь: {})", ex.getMessage(), request.getRequestURI());
         return buildErrorView(404, "Ресурс не найден", ex.getMessage(), request);
+    }
+
+    /**
+     * Несуществующий адрес → HTTP 404.
+     *
+     * Spring 6 вместо «тихого» 404 выбрасывает NoResourceFoundException,
+     * и без этого обработчика такой запрос попал бы в общий обработчик
+     * и отдал бы страницу 500.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ModelAndView handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
+        log.warn("404: {} (путь: {})", ex.getMessage(), request.getRequestURI());
+        return buildErrorView(404, "Страница не найдена",
+                "Запрошенная страница не существует. Проверьте адрес или вернитесь на главную.",
+                request);
     }
 
     /**

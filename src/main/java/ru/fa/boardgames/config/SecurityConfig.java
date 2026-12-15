@@ -71,9 +71,9 @@ public class SecurityConfig {
      * Правила доступа (порядок важен — первое совпадение выигрывает):
      *   - /login, /register, /about, /error, статика — доступны всем (permitAll);
      *   - /games (просмотр каталога) — доступны всем;
-     *   - /games/new, /games/{id}/edit, /games/{id}/delete, /users/** — только ADMIN;
-     *   - /sessions/** — аутентифицированным (любая роль);
-     *   - /stats — аутентифицированным;
+     *   - /games/new, /games/{id}/edit, /games/{id}/delete, /users/** - только ADMIN;
+     *   - создание, отмена и удаление сессий - только ADMIN;
+     *   - запись на сессии и /stats - аутентифицированным пользователям;
      *   - всё остальное — requires authentication.
      *
      * Форма логина: страница /login, при успехе — редирект на /.
@@ -95,9 +95,10 @@ public class SecurityConfig {
                 // Мутации каталога игр и управление пользователями — только ADMIN
                 .requestMatchers("/games/new", "/games/*/edit", "/games/*/update",
                                  "/games/*/delete", "/games/save", "/users/**").hasRole("ADMIN")
-                // Удаление любой сессии — административная функция
-                .requestMatchers("/sessions/*/delete").hasRole("ADMIN")
-                // Остальные операции с сессиями и статистика — аутентифицированным пользователям
+                // Создание, отмена и удаление сессий - административные функции
+                .requestMatchers("/sessions/new", "/sessions/create",
+                                 "/sessions/*/cancel", "/sessions/*/delete").hasRole("ADMIN")
+                // Запись на сессию, отмена записи и статистика - аутентифицированным
                 .requestMatchers("/sessions/**", "/stats").authenticated()
                 // Всё остальное — аутентификация обязательна
                 .anyRequest().authenticated()

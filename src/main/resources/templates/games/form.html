@@ -83,10 +83,10 @@
         <div class="form-group">
             <label for="status">Статус</label>
             <select id="status" th:field="*{status}" class="form-control">
-                <!-- Цикл по всем значениям перечисления GameStatus -->
+                <!-- Цикл по всем значениям перечисления GameStatus: хранится код, показывается русская подпись -->
                 <option th:each="st : ${statuses}"
                         th:value="${st}"
-                        th:text="${st}">AVAILABLE</option>
+                        th:text="${st.label}">Доступна</option>
             </select>
         </div>
 

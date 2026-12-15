@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Новая сессия')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Новая игровая сессия</h1>
+            <p class="page-subtitle">Назначьте игру, время и место проведения</p>
+        </div>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(games)}" class="alert alert-error">
+        Нет доступных игр. Сначала добавьте игру в каталог или снимите с обслуживания.
+    </div>
+
+    <form th:action="@{/sessions/create}" th:object="${sessionDto}" method="post"
+          class="form-card form-card-wide">
+
+        <!-- Глобальные ошибки формы -->
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+
+        <div class="form-group">
+            <label for="gameId">Игра <span class="required">*</span></label>
+            <select id="gameId" th:field="*{gameId}" class="form-control" required
+                    th:classappend="${#fields.hasErrors('gameId')} ? ' is-invalid' : ''">
+                <option value="">- выберите игру -</option>
+                <option th:each="g : ${games}"
+                        th:value="${g.id}"
+                        th:attr="data-min=${g.minPlayers}, data-max=${g.maxPlayers}"
+                        th:text="${g.title + ' (' + g.publisher + ', ' + g.playerRange + ' чел.)'}">
+                    Название
+                </option>
+            </select>
+            <span class="hint" id="playersHint">Выберите игру, чтобы увидеть допустимое число игроков</span>
+            <span th:if="${#fields.hasErrors('gameId')}"
+                  th:errors="*{gameId}" class="error-text"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="sessionDate">Дата и время <span class="required">*</span></label>
+                <input type="datetime-local" id="sessionDate" th:field="*{sessionDate}"
+                       class="form-control" required
+                       th:classappend="${#fields.hasErrors('sessionDate')} ? ' is-invalid' : ''">
+                <span th:if="${#fields.hasErrors('sessionDate')}"
+                      th:errors="*{sessionDate}" class="error-text"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="maxPlayers">Количество мест <span class="required">*</span></label>
+                <input type="number" id="maxPlayers" th:field="*{maxPlayers}"
+                       class="form-control" required min="1" max="20"
+                       th:classappend="${#fields.hasErrors('maxPlayers')} ? ' is-invalid' : ''">
+                <span th:if="${#fields.hasErrors('maxPlayers')}"
+                      th:errors="*{maxPlayers}" class="error-text"></span>
+            </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <label class="checkbox-label" for="online">
+                <input type="checkbox" id="online" th:field="*{online}">
+                <span>Онлайн-сессия в Discord</span>
+            </label>
+        </div>
+
+        <div class="form-group" id="discordGroup">
+            <label for="discordLink">Ссылка-приглашение в Discord</label>
+            <input type="url" id="discordLink" th:field="*{discordLink}"
+                   class="form-control" maxlength="255"
+                   placeholder="https://discord.gg/..."
+                   th:classappend="${#fields.hasErrors('discordLink')} ? ' is-invalid' : ''">
+            <span class="hint">Для онлайн-сессии ссылка обязательна: игроки увидят значок Discord.</span>
+            <span th:if="${#fields.hasErrors('discordLink')}"
+                  th:errors="*{discordLink}" class="error-text"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Создать сессию</button>
+            <a th:href="@{/sessions}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+
+<script>
+    (function () {
+        const gameSelect = document.getElementById('gameId');
+        const maxInput = document.getElementById('maxPlayers');
+        const hint = document.getElementById('playersHint');
+        const online = document.getElementById('online');
+        const discordGroup = document.getElementById('discordGroup');
+
+        function syncGameLimits() {
+            const option = gameSelect.options[gameSelect.selectedIndex];
+            if (!option || !option.dataset.min) {
+                hint.textContent = 'Выберите игру, чтобы увидеть допустимое число игроков';
+                return;
+            }
+            const min = parseInt(option.dataset.min, 10);
+            const max = parseInt(option.dataset.max, 10);
+            maxInput.min = min;
+            maxInput.max = max;
+            if (parseInt(maxInput.value, 10) < min) maxInput.value = min;
+            if (parseInt(maxInput.value, 10) > max) maxInput.value = max;
+            hint.textContent = 'Для этой игры: от ' + min + ' до ' + max + ' игроков';
+        }
+
+        function syncOnline() {
+            discordGroup.style.display = online.checked ? '' : 'none';
+        }
+
+        gameSelect.addEventListener('change', syncGameLimits);
+        online.addEventListener('change', syncOnline);
+        syncGameLimits();
+        syncOnline();
+    })();
+</script>
+</body>
+</html>

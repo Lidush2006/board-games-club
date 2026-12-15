@@ -15,7 +15,7 @@ public class ResourceNotFoundException extends RuntimeException {
     }
 
     public ResourceNotFoundException(String entityName, Long id) {
-        super(entityName + " с идентификатором " + id + " не найден(а)");
+        super(entityName + " с идентификатором " + id + endings(entityName));
     }
 
     /**
@@ -25,6 +25,16 @@ public class ResourceNotFoundException extends RuntimeException {
      * @param identifier  строковый идентификатор (логин, название и т.п.)
      */
     public ResourceNotFoundException(String entityName, String identifier) {
-        super(entityName + " '" + identifier + "' не найден(а)");
+        super(entityName + " '" + identifier + "'" + endings(entityName));
+    }
+
+    /**
+     * Согласование окончания с родом названия сущности:
+     * «Игра ... не найдена», «Пользователь ... не найден».
+     */
+    private static String endings(String entityName) {
+        String lower = entityName.toLowerCase();
+        boolean feminine = lower.endsWith("а") || lower.endsWith("я");
+        return feminine ? " не найдена" : " не найден";
     }
 }

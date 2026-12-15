@@ -1,6 +1,8 @@
 package ru.fa.boardgames.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.fa.boardgames.entity.GameSession;
 import ru.fa.boardgames.entity.enums.SessionStatus;
@@ -11,44 +13,44 @@ import java.util.List;
 /**
  * Репозиторий игровых сессий.
  *
- * Содержит методы для выборки сессий пользователя и сессий по конкретной игре,
- * а также для подсчёта количества сессий игры (используется в статистике).
- * Все методы генерируются Spring Data JPA по соглашению об именах.
+ * Содержит выборки открытых сессий, сессий конкретного участника,
+ * всех сессий для администратора и планового завершения прошедших встреч.
  */
 @Repository
 public interface GameSessionRepository extends JpaRepository<GameSession, Long> {
 
     /**
-     * Все сессии пользователя, отсортированные по дате (ближайшие — первыми).
-     *
-     * @param userId идентификатор пользователя
-     * @return список сессий
+     * Открытые (предстоящие) сессии с указанным статусом, ближайшие - первыми.
      */
-    List<GameSession> findByUserIdOrderBySessionDateAsc(Long userId);
+    List<GameSession> findByStatusAndSessionDateAfterOrderBySessionDateAsc(
+            SessionStatus status, LocalDateTime dateTime);
+
+    /**
+     * Сессии, которые уже начались, но всё ещё отмечены как SCHEDULED.
+     * Используются плановым заданием для перевода в COMPLETED.
+     */
+    List<GameSession> findByStatusAndSessionDateBefore(
+            SessionStatus status, LocalDateTime dateTime);
+
+    /**
+     * Все сессии, в которых участвует пользователь.
+     */
+    @Query("SELECT DISTINCT s FROM GameSession s JOIN s.participants p " +
+           "WHERE p.id = :userId ORDER BY s.sessionDate ASC")
+    List<GameSession> findByParticipantId(@Param("userId") Long userId);
+
+    /**
+     * Все сессии по убыванию даты - для администратора.
+     */
+    List<GameSession> findAllByOrderBySessionDateDesc();
 
     /**
      * Все сессии конкретной игры.
-     *
-     * @param gameId идентификатор игры
-     * @return список сессий
      */
     List<GameSession> findByGameIdOrderBySessionDateAsc(Long gameId);
 
     /**
-     * Сессии с указанным статусом, дата которых уже прошла.
-     * Используется плановым заданием для перевода завершившихся сессий в COMPLETED.
-     *
-     * @param status   текущий статус (SCHEDULED)
-     * @param dateTime граница времени (обычно «сейчас»)
-     * @return список устаревших сессий
-     */
-    List<GameSession> findByStatusAndSessionDateBefore(SessionStatus status, LocalDateTime dateTime);
-
-    /**
-     * Количество сессий игры — для статистики популярности.
-     *
-     * @param gameId идентификатор игры
-     * @return число сессий
+     * Количество сессий игры - для статистики популярности.
      */
     long countByGameId(Long gameId);
 }
