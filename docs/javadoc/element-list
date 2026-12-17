@@ -1,0 +1,9 @@
+ru.fa.boardgames
+ru.fa.boardgames.config
+ru.fa.boardgames.controller
+ru.fa.boardgames.dto
+ru.fa.boardgames.entity
+ru.fa.boardgames.entity.enums
+ru.fa.boardgames.exception
+ru.fa.boardgames.repository
+ru.fa.boardgames.service
