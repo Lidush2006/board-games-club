@@ -7,3 +7,6 @@ target/
 *.trace.db
 .DS_Store
 Thumbs.db
+
+# Временные файлы Word
+~$*
